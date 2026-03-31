@@ -1,0 +1,78 @@
+# USER API ================================================================
+
+@host=localhost:8080
+
+### TODOS OS USUÁRIOS
+GET /api/v1/users HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+
+### Get all users
+# @name= getAllUsers
+
+GET /api/v1/users HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### Create a new valid User
+# @name = createNewUser
+
+POST /api/v1/users HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "email": "batata@potato.com",
+    "password": "1234RT56",
+    "handle": "papas",
+    "name": "Kartofel",
+    "roles": [
+        "ROLE_USER"
+    ],
+    "company": "potato inc"
+}
+
+
+### Create new ticket
+# @name = createTicket
+
+POST /api/v1/tickets HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "id_solicitante": 2,
+    "detalhes": "Instalar windows em um computador",
+    "acao": "Instalar Windows",
+    "equipamento": "Pc 18",
+    "observadores": ["batata@gmail.com", "tomate@gmail.com"]
+}
+
+### Get all tickets
+# @name= getAlltickets
+
+GET /api/v1/tickets HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+
+### Soft Delete
+# @name= softDelete
+
+DELETE /api/v1/tickets/2 HTTP/1.1
+Host: {{host}}
+
+### Restore ticket
+# @name= restoreTicket
+
+PUT /api/v1/tickets/3/restore HTTP/1.1
+Host: {{host}}
+
+
+### Get All Deleted
+# @name= getAllDeleted
+
+GET /api/v1/tickets/deleted HTTP/1.1
+Host: {{host}}
+Accept: application/json
