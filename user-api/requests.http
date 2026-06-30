@@ -76,3 +76,48 @@ Host: {{host}}
 GET /api/v1/tickets/deleted HTTP/1.1
 Host: {{host}}
 Accept: application/json
+
+
+# AUTH =====================================================================
+
+### Login válido — captura o token na variável {{login.response.body.token}}
+# @name = login
+POST /api/auth/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "username": "papas",
+    "password": "1234RT56"
+}
+
+### Endpoint autenticado usando o token recebido
+GET /api/v1/users HTTP/1.1
+Host: {{host}}
+Accept: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+### Login inválido (senha errada)
+POST /api/auth/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "username": "papas",
+    "password": "senha-errada"
+}
+
+### Login inválido (usuário inexistente)
+POST /api/auth/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "username": "nao-existe",
+    "password": "qualquer"
+}
+
+### Logout — invalida o token
+POST /api/auth/logout HTTP/1.1
+Host: {{host}}
+Authorization: Bearer {{login.response.body.token}}

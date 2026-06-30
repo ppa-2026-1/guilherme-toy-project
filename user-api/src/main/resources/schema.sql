@@ -48,3 +48,11 @@ CREATE TABLE IF NOT EXISTS tickets (
     FOREIGN KEY (id_responsavel) REFERENCES users(id),
     FOREIGN KEY (id_destinatario) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    id          INTEGER      PRIMARY KEY AUTOINCREMENT,
+    token       VARCHAR(64)  UNIQUE NOT NULL,
+    user_handle VARCHAR(255) NOT NULL,
+    created_at  TIMESTAMP    NOT NULL,
+    expires_at  TIMESTAMP    NOT NULL
+);
