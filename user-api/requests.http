@@ -1,13 +1,16 @@
-# USER API ================================================================
+# USER API (porta 8080) =====================================================
 
 @host=localhost:8080
+@tickets=localhost:8081
+@notif=localhost:8082
 
-### Get all users
+### Listar usuários
 GET /api/v1/users HTTP/1.1
 Host: {{host}}
 Accept: application/json
 
-### Create a new valid User (solicitante)
+### Criar usuário — DEVE disparar criação automática de ticket de instalação
+### de workstation no ticket-api, que por sua vez chama o ms-notification
 POST /api/v1/users HTTP/1.1
 Host: {{host}}
 Content-Type: application/json
@@ -21,170 +24,38 @@ Content-Type: application/json
     "company": "potato inc"
 }
 
-### Create another User (responsável / destinatário)
-POST /api/v1/users HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
 
-{
-    "email": "tecnico@potato.com",
-    "password": "abcdEF12",
-    "handle": "tecnico",
-    "name": "Técnico TI",
-    "roles": ["ROLE_USER"],
-    "company": "potato inc"
-}
+# TICKET API (porta 8081) ===================================================
 
+### Listar tickets — deve conter o ticket gerado pelo cadastro do usuário
+GET /api/v1/tickets HTTP/1.1
+Host: {{tickets}}
+Accept: application/json
 
-# TICKETS ==================================================================
-
-### [VÁLIDO] Criar ticket (destinatário não informado => igual ao solicitante)
+### Criar ticket manualmente — também notifica os observadores
 POST /api/v1/tickets HTTP/1.1
-Host: {{host}}
+Host: {{tickets}}
 Content-Type: application/json
 
 {
     "id_solicitante": 1,
-    "acao": "Instalar Windows",
-    "equipamento": "Pc 18",
-    "detalhes": "Instalar Windows 11 em um computador da sala de aula",
-    "observadores": ["batata@gmail.com", "tomate@gmail.com"]
-}
-
-### [VÁLIDO] Criar ticket com destinatário diferente
-POST /api/v1/tickets HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "id_solicitante": 1,
-    "id_destinatario": 2,
     "acao": "Trocar SSD",
     "equipamento": "Notebook Dell",
-    "detalhes": "Substituir SSD de 256GB por 1TB",
-    "observadores": ["chefe@potato.com"]
+    "detalhes": "Substituir SSD 256 por 1TB",
+    "observadores": ["chefe@potato.com", "ti@potato.com"]
 }
 
-### [INVÁLIDO] Sem ação
-POST /api/v1/tickets HTTP/1.1
-Host: {{host}}
+
+# NOTIFICATION MS (porta 8082) ==============================================
+
+### Disparar notificação manual (debug)
+POST /api/v1/notifications HTTP/1.1
+Host: {{notif}}
 Content-Type: application/json
 
 {
-    "id_solicitante": 1,
-    "equipamento": "Pc 18",
-    "detalhes": "Detalhe qualquer",
-    "observadores": []
+    "recipient": "alguem@example.com",
+    "title": "Olá",
+    "body": "Mensagem de teste",
+    "media": ["mail"]
 }
-
-### [INVÁLIDO] Sem solicitante
-POST /api/v1/tickets HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "acao": "Instalar X",
-    "equipamento": "Pc 18",
-    "detalhes": "Detalhe qualquer",
-    "observadores": []
-}
-
-### [INVÁLIDO] Solicitante inexistente
-POST /api/v1/tickets HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "id_solicitante": 99999,
-    "acao": "Instalar Y",
-    "equipamento": "Pc 7",
-    "detalhes": "Detalhe qualquer",
-    "observadores": []
-}
-
-
-# LISTAGEM =================================================================
-
-### Get all tickets
-GET /api/v1/tickets HTTP/1.1
-Host: {{host}}
-Accept: application/json
-
-
-# TRANSIÇÕES DE STATUS =====================================================
-
-### [VÁLIDO] Colocar ticket 1 em andamento (seta responsável)
-PUT /api/v1/tickets/1/start HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "id_responsavel": 2
-}
-
-### [INVÁLIDO] Start sem responsável
-PUT /api/v1/tickets/1/start HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{}
-
-### [INVÁLIDO] Start em ticket já EM_ANDAMENTO
-PUT /api/v1/tickets/1/start HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "id_responsavel": 2
-}
-
-### [VÁLIDO] Concluir ticket EM_ANDAMENTO
-PUT /api/v1/tickets/1/finish HTTP/1.1
-Host: {{host}}
-
-### [INVÁLIDO] Concluir ticket que não está EM_ANDAMENTO (status PENDENTE)
-PUT /api/v1/tickets/2/finish HTTP/1.1
-Host: {{host}}
-
-### [VÁLIDO] Cancelar ticket com motivo
-PUT /api/v1/tickets/2/cancel HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "motivo": "Solicitante desistiu do atendimento"
-}
-
-### [INVÁLIDO] Cancelar sem motivo
-PUT /api/v1/tickets/2/cancel HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "motivo": ""
-}
-
-### [INVÁLIDO] Cancelar ticket já finalizado
-PUT /api/v1/tickets/1/cancel HTTP/1.1
-Host: {{host}}
-Content-Type: application/json
-
-{
-    "motivo": "tentando cancelar concluído"
-}
-
-
-# SOFT DELETE / RESTORE ====================================================
-
-### Soft delete
-DELETE /api/v1/tickets/2 HTTP/1.1
-Host: {{host}}
-
-### Restore
-PUT /api/v1/tickets/2/restore HTTP/1.1
-Host: {{host}}
-
-### Listar inativos
-GET /api/v1/tickets/deleted HTTP/1.1
-Host: {{host}}
-Accept: application/json

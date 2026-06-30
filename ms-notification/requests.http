@@ -1,0 +1,13 @@
+@host=localhost:8082
+
+### Enviar notificação manual
+POST /api/v1/notifications HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "recipient": "alguem@example.com",
+    "title": "Olá",
+    "body": "Mensagem de teste",
+    "media": ["mail"]
+}

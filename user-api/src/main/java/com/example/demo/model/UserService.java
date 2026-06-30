@@ -13,6 +13,7 @@ import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.entity.Profile;
 import com.example.demo.repository.entity.Role;
 import com.example.demo.repository.entity.User;
+import com.example.demo.transversal.integration.TicketClient;
 
 @Service
 public class UserService {
@@ -21,16 +22,19 @@ public class UserService {
     private RoleRepository roleRepository;
     private BCryptPasswordEncoder passwordEncoder;
     private Set<String> defaultRoles;
+    private TicketClient ticketClient;
 
     public UserService(
-            UserRepository userRepository, 
+            UserRepository userRepository,
             RoleRepository roleRepository,
+            TicketClient ticketClient,
             @Value("${app.user.default.roles}") Set<String> defaultRoles) {
 
         this.userRepository = userRepository;
-        this.roleRepository = roleRepository;   
+        this.roleRepository = roleRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
         this.defaultRoles = defaultRoles;
+        this.ticketClient = ticketClient;
     }
     
     
@@ -94,7 +98,10 @@ public class UserService {
         profile.setUser(user);
         user.setProfile(profile);
 
-        userRepository.save(user); 
+        userRepository.save(user);
+
+        // Comunicação entre microsserviços: cria um ticket de instalação de workstation
+        ticketClient.createWorkstationSetupTicket(user.getId(), user.getEmail());
     }
 
 

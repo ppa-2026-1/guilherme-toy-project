@@ -1,4 +1,4 @@
-package com.example.demo.controller;
+package com.example.tickets.controller;
 
 import java.util.List;
 
@@ -15,29 +15,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.model.TicketService;
-import com.example.demo.model.dto.CancelTicketDTO;
-import com.example.demo.model.dto.NewTicketDTO;
-import com.example.demo.model.dto.StartTicketDTO;
-import com.example.demo.repository.TicketRepository;
-import com.example.demo.repository.entity.Ticket;
+import com.example.tickets.model.TicketService;
+import com.example.tickets.model.dto.CancelTicketDTO;
+import com.example.tickets.model.dto.NewTicketDTO;
+import com.example.tickets.model.dto.StartTicketDTO;
+import com.example.tickets.repository.TicketRepository;
+import com.example.tickets.repository.entity.Ticket;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
 public class TicketController {
 
-    private final TicketRepository ticketRepository;
     private final TicketService ticketService;
+    private final TicketRepository ticketRepository;
 
-    public TicketController(TicketRepository ticketRepository, TicketService ticketService) {
-        this.ticketRepository = ticketRepository;
+    public TicketController(TicketService ticketService, TicketRepository ticketRepository) {
         this.ticketService = ticketService;
+        this.ticketRepository = ticketRepository;
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE,
+                 produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public void newTicket(@RequestBody NewTicketDTO newTicket) {
-        ticketService.registerNewTicket(newTicket);
+    public Ticket newTicket(@RequestBody NewTicketDTO body) {
+        return ticketService.registerNewTicket(body);
     }
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -47,36 +48,30 @@ public class TicketController {
 
     @PutMapping(value = "/{id}/start", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void startTicket(@PathVariable("id") Integer id, @RequestBody StartTicketDTO body) {
-        ticketService.startTicket(id, body.id_responsavel());
+    public void start(@PathVariable Integer id, @RequestBody StartTicketDTO b) {
+        ticketService.startTicket(id, b.id_responsavel());
     }
 
-    @PutMapping(value = "/{id}/finish")
+    @PutMapping("/{id}/finish")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void finishTicket(@PathVariable("id") Integer id) {
-        ticketService.finishTicket(id);
-    }
+    public void finish(@PathVariable Integer id) { ticketService.finishTicket(id); }
 
     @PutMapping(value = "/{id}/cancel", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cancelTicket(@PathVariable("id") Integer id, @RequestBody CancelTicketDTO body) {
-        ticketService.cancelTicket(id, body.motivo());
+    public void cancel(@PathVariable Integer id, @RequestBody CancelTicketDTO b) {
+        ticketService.cancelTicket(id, b.motivo());
     }
 
     @PutMapping("/{id}/restore")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void restoreTicket(@PathVariable("id") Integer id) {
-        ticketService.restoreTicket(id);
-    }
+    public void restore(@PathVariable Integer id) { ticketService.restoreTicket(id); }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTicket(@PathVariable("id") Integer id) {
-        ticketService.softDeleteTicket(id);
-    }
+    public void delete(@PathVariable Integer id) { ticketService.softDeleteTicket(id); }
 
     @GetMapping(value = "/deleted", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Ticket>> getTicketsInativos() {
+    public ResponseEntity<List<Ticket>> deleted() {
         return ResponseEntity.ok(ticketService.getTicketsInativos());
     }
 }
