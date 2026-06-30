@@ -76,3 +76,54 @@ Host: {{host}}
 GET /api/v1/tickets/deleted HTTP/1.1
 Host: {{host}}
 Accept: application/json
+
+
+# VULNERABILITY REPORTS — PAGE-BASED =======================================
+
+### Primeira página (defaults: page=1, size=10)
+GET /api/v1/vulnerability-reports HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### Terceira página, 25 itens
+GET /api/v1/vulnerability-reports?page=3&size=25 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### Última página (size grande mas dentro do limite)
+GET /api/v1/vulnerability-reports?page=1&size=500 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### [INVÁLIDO] page < 1
+GET /api/v1/vulnerability-reports?page=0&size=10 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### [INVÁLIDO] size negativo
+GET /api/v1/vulnerability-reports?page=1&size=-5 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### [INVÁLIDO] size acima do max (app.pagination.max-size=1000)
+GET /api/v1/vulnerability-reports?page=1&size=5000 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+
+# VULNERABILITY REPORTS — CURSOR-BASED =====================================
+
+### Primeira página (sem cursor) — ordenado por created_at DESC, id DESC
+GET /api/v1/vulnerability-reports/cursor?size=10 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### Próxima página, passando o cursor retornado em nextCursor / nextCursorId
+GET /api/v1/vulnerability-reports/cursor?size=10&after=2026-06-29T12:00:00&afterId=4990 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### [INVÁLIDO] size acima do limite
+GET /api/v1/vulnerability-reports/cursor?size=5000 HTTP/1.1
+Host: {{host}}
+Accept: application/json
