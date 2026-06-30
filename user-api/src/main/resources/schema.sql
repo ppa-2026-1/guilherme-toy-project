@@ -30,21 +30,26 @@ CREATE TABLE IF NOT EXISTS profiles (
 
 
 CREATE TABLE IF NOT EXISTS tickets (
-    id   INTEGER      PRIMARY KEY AUTOINCREMENT,
-    id_solicitante INTEGER NOT NULL,
-    id_responsavel INTEGER,
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_solicitante  INTEGER NOT NULL,
+    id_responsavel  INTEGER,
     id_destinatario INTEGER NOT NULL,
-    acao VARCHAR(255) NOT NULL,
-    equipamento VARCHAR(255) NOT NULL,
-    detalhes VARCHAR(255) NOT NULL,
-    motivo VARCHAR(255),
-    status TEXT CHECK(status IN ('PENDENTE', 'CANCELADO', 'CONCLUIDO')) NOT NULL,
-    observadores VARCHAR(255),
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    deleted_at TIMESTAMP,
-    ativo BOOLEAN NOT NULL DEFAULT 1,
-    FOREIGN KEY (id_solicitante) REFERENCES users(id),
-    FOREIGN KEY (id_responsavel) REFERENCES users(id),
+    acao            VARCHAR(255) NOT NULL,
+    equipamento     VARCHAR(255) NOT NULL,
+    detalhes        TEXT         NOT NULL,
+    motivo          VARCHAR(255),
+    status          TEXT CHECK(status IN ('PENDENTE', 'EM_ANDAMENTO', 'CANCELADO', 'CONCLUIDO')) NOT NULL,
+    created_at      TIMESTAMP,
+    updated_at      TIMESTAMP,
+    deleted_at      TIMESTAMP,
+    ativo           BOOLEAN NOT NULL DEFAULT 1,
+    FOREIGN KEY (id_solicitante)  REFERENCES users(id),
+    FOREIGN KEY (id_responsavel)  REFERENCES users(id),
     FOREIGN KEY (id_destinatario) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS ticket_observadores (
+    ticket_id INTEGER NOT NULL,
+    email     VARCHAR(255) NOT NULL,
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id)
 );
